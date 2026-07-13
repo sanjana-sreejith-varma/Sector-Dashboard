@@ -16,16 +16,12 @@
     --text: #e8eaf0;
     --text2: #9aa0b8;
     --text3: #5c6280;
-    --green: #22c55e;
-    --amber: #f59e0b;
-    --red: #ef4444;
     --accent: #6366f1;
     --radius: 10px;
     --radius-sm: 6px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; font-size: 13px; line-height: 1.5; min-height: 100vh; }
-
   .header { border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg); z-index: 100; }
   .logo { font-size: 15px; font-weight: 600; letter-spacing: -.3px; }
   .logo span { color: var(--accent); }
@@ -35,16 +31,13 @@
   .refresh-btn { background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; padding: 4px 10px; font-size: 11px; color: var(--text2); cursor: pointer; transition: all .15s; }
   .refresh-btn:hover { background: var(--surface3); color: var(--text); }
   .loading-bar { height: 2px; background: var(--accent); width: 0%; transition: width .3s; position: fixed; top: 0; left: 0; z-index: 999; }
-
   .main { padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-
   .macro-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .macro-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .65rem .8rem; }
   .macro-label { font-size: 10px; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
   .macro-value { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -.3px; }
   .macro-dir { font-size: 10px; margin-top: 2px; }
   .up { color: #22c55e; } .down { color: #ef4444; } .neu { color: var(--text3); }
-
   .signal-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem 1rem; }
   .signal-bar-title { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .6rem; }
   .signal-pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -56,11 +49,9 @@
   .pill-hold { background: rgba(148,163,184,.1); color: #94a3b8; border-color: rgba(148,163,184,.15); }
   .pill-reduce { background: rgba(245,158,11,.15); color: #fbbf24; border-color: rgba(245,158,11,.25); }
   .pill-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
-
   .panels { display: grid; grid-template-columns: 1fr 340px; gap: 1rem; }
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
   .panel-title { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .75rem; }
-
   .heatmap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .tile { border-radius: var(--radius-sm); padding: .6rem .7rem; cursor: pointer; border: 1px solid transparent; transition: all .2s; position: relative; overflow: hidden; }
   .tile:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.15) !important; }
@@ -80,11 +71,9 @@
   .score-3 .tile-name,.score-3 .tile-parent,.score-3 .tile-metric { color: #fde68a; }
   .score-2 .tile-name,.score-2 .tile-parent,.score-2 .tile-metric { color: #fdba74; }
   .score-1 .tile-name,.score-1 .tile-parent,.score-1 .tile-metric { color: #fca5a5; }
-
   .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: .6rem; }
   .legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text3); }
   .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
-
   .detail-container { position: sticky; top: 58px; display: flex; flex-direction: column; gap: 1rem; max-height: calc(100vh - 70px); overflow-y: auto; }
   .detail-container::-webkit-scrollbar { width: 4px; }
   .detail-container::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
@@ -111,7 +100,6 @@
   .tag-imp { background: rgba(34,197,94,.15); color: #4ade80; }
   .tag-sta { background: rgba(148,163,184,.1); color: #94a3b8; }
   .tag-det { background: rgba(245,158,11,.15); color: #fbbf24; }
-
   .company-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
   .company-table th { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border2); }
   .company-table td { font-size: 11px; padding: 5px 6px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: middle; }
@@ -120,12 +108,9 @@
   .company-name-cell { color: var(--text); font-weight: 500; }
   .range-bar { width: 40px; height: 4px; background: var(--surface3); border-radius: 2px; display: inline-block; vertical-align: middle; position: relative; }
   .range-fill { height: 100%; border-radius: 2px; background: var(--accent); position: absolute; top: 0; left: 0; }
-
   .bottom-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   .chart-wrap { position: relative; width: 100%; }
-
   .error-banner { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.25); border-radius: var(--radius-sm); padding: .75rem 1rem; font-size: 12px; color: #f87171; margin-bottom: 1rem; display: none; }
-
   @media (max-width: 900px) {
     .panels { grid-template-columns: 1fr; }
     .macro-strip { grid-template-columns: repeat(3, 1fr); }
@@ -136,9 +121,7 @@
 </style>
 </head>
 <body>
-
 <div class="loading-bar" id="loadingBar"></div>
-
 <div class="header">
   <div class="logo">Indian Equity <span>Sector Dashboard</span></div>
   <div class="header-right">
@@ -147,24 +130,20 @@
     <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
   </div>
 </div>
-
 <div class="main">
   <div class="error-banner" id="errorBanner"></div>
-
-  <div class="macro-strip" id="macroStrip">
-    <div class="macro-card"><div class="macro-label">CPI Inflation</div><div class="macro-value" id="m-cpi">—</div><div class="macro-dir neu" id="m-cpi-dir">loading</div></div>
+  <div class="macro-strip">
+    <div class="macro-card"><div class="macro-label">CPI Inflation</div><div class="macro-value" id="m-cpi">—</div><div class="macro-dir" id="m-cpi-dir">loading</div></div>
     <div class="macro-card"><div class="macro-label">10Y G-Sec yield</div><div class="macro-value" id="m-gsec">—</div><div class="macro-dir neu">from RBI</div></div>
-    <div class="macro-card"><div class="macro-label">INR / USD</div><div class="macro-value" id="m-inr">—</div><div class="macro-dir neu" id="m-inr-dir">loading</div></div>
-    <div class="macro-card"><div class="macro-label">FII flow (daily)</div><div class="macro-value" id="m-fii">—</div><div class="macro-dir neu" id="m-fii-dir">loading</div></div>
-    <div class="macro-card"><div class="macro-label">DII flow (daily)</div><div class="macro-value" id="m-dii">—</div><div class="macro-dir neu" id="m-dii-dir">loading</div></div>
+    <div class="macro-card"><div class="macro-label">INR / USD</div><div class="macro-value" id="m-inr">—</div><div class="macro-dir" id="m-inr-dir">loading</div></div>
+    <div class="macro-card"><div class="macro-label">FII flow (daily)</div><div class="macro-value" id="m-fii">—</div><div class="macro-dir" id="m-fii-dir">loading</div></div>
+    <div class="macro-card"><div class="macro-label">DII flow (daily)</div><div class="macro-value" id="m-dii">—</div><div class="macro-dir" id="m-dii-dir">loading</div></div>
     <div class="macro-card"><div class="macro-label">Nifty 50 P/E</div><div class="macro-value" id="m-nifty">—</div><div class="macro-dir neu">benchmark</div></div>
   </div>
-
   <div class="signal-bar">
     <div class="signal-bar-title">Decision signals — click to filter heatmap</div>
     <div class="signal-pills" id="signalPills"></div>
   </div>
-
   <div class="panels">
     <div>
       <div class="panel">
@@ -200,27 +179,37 @@
     </div>
   </div>
 </div>
-
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvrHFUn5RcZIxyo0Mcxjny0fWKR-WMU3JAhKOSK5DX4AFBr8zKZ4UIseZEw0Tra7ww/exec';
 
-let sectors = [];
-let companies = [];
-let activeFilter = null;
-let premChart = null;
-let momChart = null;
+let sectors = [], companies = [], activeFilter = null, premChart = null, momChart = null;
 
 function parseSheet(rows, headerRowIndex) {
   const headers = rows[headerRowIndex].map(h => String(h).trim());
   const data = [];
   for (let i = headerRowIndex + 1; i < rows.length; i++) {
     const row = rows[i];
-    if (row.every(cell => cell === '' || cell === null)) continue;
+    if (row.every(cell => cell === '' || cell === null || cell === undefined)) continue;
     const obj = {};
     headers.forEach((h, j) => { obj[h] = row[j] !== undefined ? row[j] : ''; });
     data.push(obj);
   }
   return data;
+}
+
+function parseMacro(rows) {
+  const map = {};
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (!row) continue;
+    // Variable names are in column B (index 1), values in column C (index 2)
+    const key = row[1] !== undefined ? String(row[1]).trim() : '';
+    const val = row[2] !== undefined ? row[2] : '';
+    if (key && key !== 'Variable' && val !== '') {
+      map[key] = val;
+    }
+  }
+  return map;
 }
 
 function setLoading(pct) {
@@ -238,23 +227,100 @@ function hideError() {
   document.getElementById('errorBanner').style.display = 'none';
 }
 
+function formatMacroValue(key, raw) {
+  const num = parseFloat(String(raw).replace(/[^0-9.\-]/g, ''));
+  if (isNaN(num)) return raw;
+  if (key.includes('CPI')) return num.toFixed(2) + '%';
+  if (key.includes('G Sec') || key.includes('yield')) return num.toFixed(2) + '%';
+  if (key.includes('INR')) return '₹' + num.toFixed(2);
+  if (key.includes('FII') || key.includes('DII')) return (num >= 0 ? '+' : '') + '₹' + Math.abs(num).toFixed(0) + ' Cr';
+  if (key.includes('NIFTY') || key.includes('P/E')) return num.toFixed(1) + 'x';
+  return raw;
+}
+
+function populateMacro(macroMap) {
+  // Helper: find a key with flexible matching (trims spaces, case-insensitive partial match)
+  function getVal(keys) {
+    for (const k of keys) {
+      for (const mk of Object.keys(macroMap)) {
+        if (mk.trim().toLowerCase() === k.toLowerCase()) return parseFloat(macroMap[mk]);
+      }
+    }
+    return NaN;
+  }
+
+  const niftyNum = getVal(['NIFTY 50 P/E', 'Nifty 50 P/E', 'NIFTY50 P/E']);
+  // CPI and G-Sec stored as decimals (0.0393) — multiply by 100
+  const cpiRaw = getVal(['CPI', 'CPI ']);
+  const cpiNum = !isNaN(cpiRaw) && cpiRaw < 1 ? cpiRaw * 100 : cpiRaw;
+  const gsecRaw = getVal(['10 year G Sec yield', '10Y G Sec yield', '10 year G-Sec yield']);
+  const gsecNum = !isNaN(gsecRaw) && gsecRaw < 1 ? gsecRaw * 100 : gsecRaw;
+  const inrNum = getVal(['INR/USD', 'INR / USD']);
+  const fiiNum = getVal(['Daily FII/FPI (in INR\'Cr)', 'Daily FII/FPI (in INR Cr)', 'Daily FII/FPI']);
+  const diiNum = getVal(['Daily DII (in INR\'Cr)', 'Daily DII (in INR Cr)', 'Daily DII']);
+
+  if (!isNaN(niftyNum)) {
+    document.getElementById('m-nifty').textContent = niftyNum.toFixed(1) + 'x';
+    document.getElementById('niftyBadge').textContent = 'Nifty 50 P/E: ' + niftyNum.toFixed(1) + 'x';
+  }
+
+  if (!isNaN(cpiNum)) {
+    document.getElementById('m-cpi').textContent = cpiNum.toFixed(2) + '%';
+    const cpiDir = document.getElementById('m-cpi-dir');
+    cpiDir.textContent = cpiNum < 4 ? '↓ below RBI target' : cpiNum > 6 ? '↑ above RBI target' : '→ within target';
+    cpiDir.className = 'macro-dir ' + (cpiNum < 4 ? 'up' : cpiNum > 6 ? 'down' : 'neu');
+  }
+
+  if (!isNaN(gsecNum)) {
+    document.getElementById('m-gsec').textContent = gsecNum.toFixed(2) + '%';
+  }
+
+  if (!isNaN(inrNum)) {
+    document.getElementById('m-inr').textContent = '₹' + inrNum.toFixed(2);
+    const inrDir = document.getElementById('m-inr-dir');
+    inrDir.textContent = inrNum > 85 ? '↓ INR weak' : '↑ INR strong';
+    inrDir.className = 'macro-dir ' + (inrNum > 85 ? 'down' : 'up');
+  }
+
+  if (!isNaN(fiiNum)) {
+    document.getElementById('m-fii').textContent = (fiiNum >= 0 ? '+' : '') + '₹' + Math.abs(fiiNum).toFixed(0) + ' Cr';
+    const fiiDir = document.getElementById('m-fii-dir');
+    fiiDir.textContent = fiiNum >= 0 ? '↑ net inflow' : '↓ net outflow';
+    fiiDir.className = 'macro-dir ' + (fiiNum >= 0 ? 'up' : 'down');
+  }
+
+  if (!isNaN(diiNum)) {
+    document.getElementById('m-dii').textContent = (diiNum >= 0 ? '+' : '') + '₹' + Math.abs(diiNum).toFixed(0) + ' Cr';
+    const diiDir = document.getElementById('m-dii-dir');
+    diiDir.textContent = diiNum >= 0 ? '↑ net inflow' : '↓ net outflow';
+    diiDir.className = 'macro-dir ' + (diiNum >= 0 ? 'up' : 'down');
+  }
+}
+
 async function loadData() {
   hideError();
   setLoading(20);
   document.getElementById('headerMeta').textContent = 'Refreshing...';
   try {
-    const res = await fetch(SCRIPT_URL);
+    const json = await new Promise((resolve, reject) => {
+      const cb = 'cb_' + Date.now();
+      const script = document.createElement('script');
+      window[cb] = data => { delete window[cb]; script.remove(); resolve(data); };
+      script.onerror = () => reject(new Error('Script load failed'));
+      script.src = SCRIPT_URL + '?callback=' + cb;
+      document.head.appendChild(script);
+      setTimeout(() => reject(new Error('Timeout after 15s')), 15000);
+    });
     setLoading(60);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
     setLoading(80);
 
-    const tab1Rows = json.tab1;
-    const tab2Rows = json.tab2;
+    const tab1Rows = json.tab1 || [];
+    const tab2Rows = json.tab2 || [];
+    const tab3Rows = json.tab3 || [];
 
-    // Headers are at index 1 (index 0 is blank row)
     const rawCompanies = parseSheet(tab1Rows, 1);
     const rawSectors = parseSheet(tab2Rows, 1);
+    const macroMap = parseMacro(tab3Rows);
 
     companies = rawCompanies.map(r => ({
       name: r['Company'] || '',
@@ -298,18 +364,16 @@ async function loadData() {
       updated: r['Updated as of'] || '',
     })).filter(s => s.sub);
 
-    // Update macro strip from Tab 2 data — find Nifty P/E from sector data if available
-    // Use latest updated date
+    populateMacro(macroMap);
+
     const latestDate = companies[0]?.updated || sectors[0]?.updated || '';
-    const totalStocks = companies.length;
-    const totalSectors = sectors.length;
-    document.getElementById('headerMeta').textContent = `${totalStocks} stocks · ${totalSectors} sub-sectors · Updated ${latestDate}`;
+    document.getElementById('headerMeta').textContent = companies.length + ' stocks · ' + sectors.length + ' sub-sectors · Updated ' + latestDate;
 
     setLoading(100);
     renderAll();
   } catch (err) {
     setLoading(100);
-    showError(`Could not load data: ${err.message}. Make sure you are signed into Google in this browser and the Apps Script is deployed correctly.`);
+    showError('Could not load data: ' + err.message + '. Make sure the Apps Script is deployed with access set to Anyone.');
     document.getElementById('headerMeta').textContent = 'Load failed';
   }
 }
@@ -345,9 +409,9 @@ function renderSignalPills() {
   Object.entries(groups).forEach(([sig, count]) => {
     const c = signalConfig[sig] || signalConfig['Hold - Monitor'];
     const pill = document.createElement('div');
-    pill.className = `signal-pill ${c.cls}`;
+    pill.className = 'signal-pill ' + c.cls;
     pill.dataset.signal = sig;
-    pill.innerHTML = `<span class="pill-dot" style="background:${c.dot}"></span>${sig} <span style="opacity:.6">(${count})</span>`;
+    pill.innerHTML = '<span class="pill-dot" style="background:' + c.dot + '"></span>' + sig + ' <span style="opacity:.6">(' + count + ')</span>';
     if (activeFilter === sig) pill.classList.add('active');
     pill.addEventListener('click', () => {
       activeFilter = activeFilter === sig ? null : sig;
@@ -366,15 +430,14 @@ function renderHeatmap() {
   filtered.forEach(s => {
     const score = computeScore(s);
     const tile = document.createElement('div');
-    tile.className = `tile score-${score}`;
+    tile.className = 'tile score-' + score;
     const meanStr = s.mean > 0 ? s.mean.toFixed(1) + 'x' : '—';
-    tile.innerHTML = `
-      <div class="tile-parent">${s.sector}</div>
-      <div class="tile-name">${s.sub}</div>
-      <div class="tile-metric">${s.metric} ${meanStr}</div>
-      <div class="tile-signal-badge">${s.signal}</div>
-      <div class="tile-score-bar" style="width:${score*20}%;background:${score>=4?'#22c55e':score===3?'#f59e0b':'#ef4444'}"></div>
-    `;
+    tile.innerHTML =
+      '<div class="tile-parent">' + s.sector + '</div>' +
+      '<div class="tile-name">' + s.sub + '</div>' +
+      '<div class="tile-metric">' + s.metric + ' ' + meanStr + '</div>' +
+      '<div class="tile-signal-badge">' + s.signal + '</div>' +
+      '<div class="tile-score-bar" style="width:' + (score*20) + '%;background:' + (score>=4?'#22c55e':score===3?'#f59e0b':'#ef4444') + '"></div>';
     tile.addEventListener('click', () => {
       document.querySelectorAll('.tile').forEach(t => t.classList.remove('active'));
       tile.classList.add('active');
@@ -390,80 +453,58 @@ function showDetail(s) {
   const macroTag = s.macroAlign === 'Tailwind' ? 'tag-tail' : s.macroAlign === 'Headwind' ? 'tag-head' : 'tag-neu';
   const momTag = s.momentum === 'Improving' ? 'tag-imp' : s.momentum === 'Deteriorating' ? 'tag-det' : 'tag-sta';
   const discColor = s.disc > 0 ? '#fbbf24' : '#4ade80';
-  const gapColor = Math.abs(s.gap * 100) > 20 ? '#fbbf24' : 'var(--text2)';
+  const gapColor = Math.abs(s.gap) > 20 ? '#fbbf24' : 'var(--text2)';
 
   const compRows = sectorCompanies.map(co => {
     const posW = Math.round((co.pos || 0) * 100);
     const valStr = co.val !== null && co.val !== 0 ? co.val.toFixed(1) + 'x' : '—';
     const peStr = co.pe !== null && co.pe > 0 ? co.pe.toFixed(1) + 'x' : co.pe !== null && co.pe < 0 ? 'Loss' : '—';
-    return `<tr>
-      <td class="company-name-cell">${co.name}</td>
-      <td>₹${Number(co.cmp).toLocaleString('en-IN')}</td>
-      <td>${peStr}</td>
-      <td>${valStr}</td>
-      <td>
-        <div style="display:flex;align-items:center;gap:5px">
-          <div class="range-bar"><div class="range-fill" style="width:${posW}%"></div></div>
-          <span style="font-size:10px;color:var(--text3)">${posW}%</span>
-        </div>
-      </td>
-    </tr>`;
+    return '<tr>' +
+      '<td class="company-name-cell">' + co.name + '</td>' +
+      '<td>₹' + Number(co.cmp).toLocaleString('en-IN') + '</td>' +
+      '<td>' + peStr + '</td>' +
+      '<td>' + valStr + '</td>' +
+      '<td><div style="display:flex;align-items:center;gap:5px"><div class="range-bar"><div class="range-fill" style="width:' + posW + '%"></div></div><span style="font-size:10px;color:var(--text3)">' + posW + '%</span></div></td>' +
+      '</tr>';
   }).join('');
-
-  const gapPct = typeof s.gap === 'number' ? (s.gap > 0 ? '+' : '') + (s.gap * (Math.abs(s.gap) < 5 ? 100 : 1)).toFixed(1) + '%' : '—';
 
   document.getElementById('detailEmpty').style.display = 'none';
   document.getElementById('detailContent').style.display = 'block';
-  document.getElementById('detailContent').innerHTML = `
-    <div class="detail-header">
-      <div class="detail-sector-tag">${s.sector}</div>
-      <div class="detail-name">${s.sub}</div>
-      <span class="detail-signal" style="background:${c.sigBg};color:${c.sigColor}">${s.signal}</span>
-    </div>
-    <div class="detail-grid">
-      <div class="detail-metric">
-        <div class="detail-metric-label">${s.metric} (mean)</div>
-        <div class="detail-metric-value">${s.mean > 0 ? s.mean.toFixed(1) + 'x' : '—'}</div>
-      </div>
-      <div class="detail-metric">
-        <div class="detail-metric-label">${s.metric} (median)</div>
-        <div class="detail-metric-value">${s.median > 0 ? s.median.toFixed(1) + 'x' : '—'}</div>
-      </div>
-      <div class="detail-metric">
-        <div class="detail-metric-label">Avg P/E</div>
-        <div class="detail-metric-value">${s.pe > 0 ? s.pe.toFixed(1) + 'x' : 'Loss-making'}</div>
-      </div>
-      <div class="detail-metric">
-        <div class="detail-metric-label">P/E vs Nifty</div>
-        <div class="detail-metric-value" style="color:${discColor}">${s.disc > 0 ? '+' : ''}${s.disc.toFixed(1)}%</div>
-      </div>
-    </div>
-    <div class="detail-section">
-      <div class="detail-section-label">Signals</div>
-      <div class="detail-row"><span class="detail-key">Macro alignment</span><span class="tag-sm ${macroTag}">${s.macroAlign}</span></div>
-      <div class="detail-row"><span class="detail-key">Driver momentum</span><span class="tag-sm ${momTag}">${s.momentum}</span></div>
-      <div class="detail-row"><span class="detail-key">Valuation comfort</span><span class="detail-val">${s.comfort}</span></div>
-      <div class="detail-row"><span class="detail-key">Risk classification</span><span class="detail-val">${s.risk}</span></div>
-      <div class="detail-row"><span class="detail-key">Mean/median gap</span><span class="detail-val" style="color:${gapColor}">${s.gap > 0 ? '+' : ''}${s.gap.toFixed(1)}%</span></div>
-    </div>
-    <div class="detail-section">
-      <div class="detail-section-label">Fundamentals</div>
-      <div class="detail-row"><span class="detail-key">Valuation drivers</span><span class="detail-val">${s.drivers}</span></div>
-      <div class="detail-row"><span class="detail-key">Key macro variables</span><span class="detail-val">${s.macro}</span></div>
-      <div class="detail-row"><span class="detail-key">Largest by mkt cap</span><span class="detail-val">${s.largest}</span></div>
-      <div class="detail-row"><span class="detail-key">Stocks tracked</span><span class="detail-val">${s.numStocks}</span></div>
-    </div>
-    ${s.note ? `<div class="detail-note">${s.note}</div>` : ''}
-    <div class="detail-section">
-      <div class="detail-section-label">Companies tracked (${sectorCompanies.length})</div>
-      <div style="overflow-x:auto">
-        <table class="company-table">
-          <thead><tr><th>Company</th><th>CMP</th><th>P/E</th><th>${s.metric}</th><th>52W range</th></tr></thead>
-          <tbody>${compRows}</tbody>
-        </table>
-      </div>
-    </div>
-  `;
+  document.getElementById('detailContent').innerHTML =
+    '<div class="detail-header">' +
+      '<div class="detail-sector-tag">' + s.sector + '</div>' +
+      '<div class="detail-name">' + s.sub + '</div>' +
+      '<span class="detail-signal" style="background:' + c.sigBg + ';color:' + c.sigColor + '">' + s.signal + '</span>' +
+    '</div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-metric"><div class="detail-metric-label">' + s.metric + ' (mean)</div><div class="detail-metric-value">' + (s.mean > 0 ? s.mean.toFixed(1) + 'x' : '—') + '</div></div>' +
+      '<div class="detail-metric"><div class="detail-metric-label">' + s.metric + ' (median)</div><div class="detail-metric-value">' + (s.median > 0 ? s.median.toFixed(1) + 'x' : '—') + '</div></div>' +
+      '<div class="detail-metric"><div class="detail-metric-label">Avg P/E</div><div class="detail-metric-value">' + (s.pe > 0 ? s.pe.toFixed(1) + 'x' : 'Loss-making') + '</div></div>' +
+      '<div class="detail-metric"><div class="detail-metric-label">P/E vs Nifty</div><div class="detail-metric-value" style="color:' + discColor + '">' + (s.disc > 0 ? '+' : '') + s.disc.toFixed(1) + '%</div></div>' +
+    '</div>' +
+    '<div class="detail-section">' +
+      '<div class="detail-section-label">Signals</div>' +
+      '<div class="detail-row"><span class="detail-key">Macro alignment</span><span class="tag-sm ' + macroTag + '">' + s.macroAlign + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Driver momentum</span><span class="tag-sm ' + momTag + '">' + s.momentum + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Valuation comfort</span><span class="detail-val">' + s.comfort + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Risk classification</span><span class="detail-val">' + s.risk + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Mean/median gap</span><span class="detail-val" style="color:' + gapColor + '">' + (s.gap > 0 ? '+' : '') + s.gap.toFixed(1) + '%</span></div>' +
+    '</div>' +
+    '<div class="detail-section">' +
+      '<div class="detail-section-label">Fundamentals</div>' +
+      '<div class="detail-row"><span class="detail-key">Valuation drivers</span><span class="detail-val">' + s.drivers + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Key macro variables</span><span class="detail-val">' + s.macro + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Largest by mkt cap</span><span class="detail-val">' + s.largest + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Stocks tracked</span><span class="detail-val">' + s.numStocks + '</span></div>' +
+    '</div>' +
+    (s.note ? '<div class="detail-note">' + s.note + '</div>' : '') +
+    '<div class="detail-section">' +
+      '<div class="detail-section-label">Companies tracked (' + sectorCompanies.length + ')</div>' +
+      '<div style="overflow-x:auto"><table class="company-table">' +
+        '<thead><tr><th>Company</th><th>CMP</th><th>P/E</th><th>' + s.metric + '</th><th>52W range</th></tr></thead>' +
+        '<tbody>' + compRows + '</tbody>' +
+      '</table></div>' +
+    '</div>';
 }
 
 function renderCharts() {
@@ -479,13 +520,7 @@ function renderCharts() {
     type: 'bar',
     data: {
       labels,
-      datasets: [{
-        label: 'P/E vs Nifty (%)',
-        data: discData,
-        backgroundColor: discData.map(v => v === null ? 'rgba(148,163,184,.2)' : v > 0 ? 'rgba(245,158,11,.6)' : 'rgba(34,197,94,.6)'),
-        borderColor: discData.map(v => v === null ? 'rgba(148,163,184,.3)' : v > 0 ? 'rgba(245,158,11,.9)' : 'rgba(34,197,94,.9)'),
-        borderWidth: 1, borderRadius: 3,
-      }]
+      datasets: [{ label: 'P/E vs Nifty (%)', data: discData, backgroundColor: discData.map(v => v === null ? 'rgba(148,163,184,.2)' : v > 0 ? 'rgba(245,158,11,.6)' : 'rgba(34,197,94,.6)'), borderColor: discData.map(v => v === null ? 'rgba(148,163,184,.3)' : v > 0 ? 'rgba(245,158,11,.9)' : 'rgba(34,197,94,.9)'), borderWidth: 1, borderRadius: 3 }]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
