@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indian Equity Sector Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #222638;
+    --surface3: #2a2f45;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #9aa0b8;
+    --text3: #5c6280;
+    --accent: #6366f1;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; font-size: 13px; line-height: 1.5; min-height: 100vh; }
+  .header { border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg); z-index: 100; }
+  .logo { font-size: 15px; font-weight: 600; letter-spacing: -.3px; }
+  .logo span { color: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .header-meta { font-size: 11px; color: var(--text3); }
+  .nifty-badge { background: var(--surface2); border: 1px solid var(--border2); border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--text2); }
+  .refresh-btn { background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; padding: 4px 10px; font-size: 11px; color: var(--text2); cursor: pointer; transition: all .15s; }
+  .refresh-btn:hover { background: var(--surface3); color: var(--text); }
+  .loading-bar { height: 2px; background: var(--accent); width: 0%; transition: width .3s; position: fixed; top: 0; left: 0; z-index: 999; }
+  .main { padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+  .macro-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .macro-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .65rem .8rem; }
+  .macro-label { font-size: 10px; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .macro-value { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -.3px; }
+  .macro-dir { font-size: 10px; margin-top: 2px; }
+  .up { color: #22c55e; } .down { color: #ef4444; } .neu { color: var(--text3); }
+  .signal-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem 1rem; }
+  .signal-bar-title { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .6rem; }
+  .signal-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .signal-pill { border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all .15s; user-select: none; }
+  .signal-pill:hover { transform: translateY(-1px); }
+  .signal-pill.active { outline: 1px solid rgba(255,255,255,.35); }
+  .pill-investigate { background: rgba(34,197,94,.15); color: #4ade80; border-color: rgba(34,197,94,.25); }
+  .pill-contrarian { background: rgba(59,130,246,.15); color: #60a5fa; border-color: rgba(59,130,246,.25); }
+  .pill-hold { background: rgba(148,163,184,.1); color: #94a3b8; border-color: rgba(148,163,184,.15); }
+  .pill-reduce { background: rgba(245,158,11,.15); color: #fbbf24; border-color: rgba(245,158,11,.25); }
+  .pill-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .panels { display: grid; grid-template-columns: 1fr 340px; gap: 1rem; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+  .panel-title { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .75rem; }
+  .heatmap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tile { border-radius: var(--radius-sm); padding: .6rem .7rem; cursor: pointer; border: 1px solid transparent; transition: all .2s; position: relative; overflow: hidden; }
+  .tile:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.15) !important; }
+  .tile.active { border-color: rgba(255,255,255,.3) !important; box-shadow: 0 0 0 1px rgba(255,255,255,.1); }
+  .tile-parent { font-size: 9px; font-weight: 500; opacity: .6; margin-bottom: 1px; text-transform: uppercase; letter-spacing: .04em; }
+  .tile-name { font-size: 12px; font-weight: 600; margin-bottom: 4px; line-height: 1.2; }
+  .tile-metric { font-size: 10px; opacity: .75; }
+  .tile-signal-badge { font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 3px; display: inline-block; margin-top: 5px; background: rgba(0,0,0,.25); }
+  .tile-score-bar { position: absolute; bottom: 0; left: 0; height: 2px; }
+  .score-5 { background: rgba(34,197,94,.18); border-color: rgba(34,197,94,.3) !important; }
+  .score-4 { background: rgba(132,204,22,.15); border-color: rgba(132,204,22,.25) !important; }
+  .score-3 { background: rgba(234,179,8,.13); border-color: rgba(234,179,8,.22) !important; }
+  .score-2 { background: rgba(249,115,22,.15); border-color: rgba(249,115,22,.25) !important; }
+  .score-1 { background: rgba(239,68,68,.18); border-color: rgba(239,68,68,.3) !important; }
+  .score-5 .tile-name,.score-5 .tile-parent,.score-5 .tile-metric { color: #86efac; }
+  .score-4 .tile-name,.score-4 .tile-parent,.score-4 .tile-metric { color: #bef264; }
+  .score-3 .tile-name,.score-3 .tile-parent,.score-3 .tile-metric { color: #fde68a; }
+  .score-2 .tile-name,.score-2 .tile-parent,.score-2 .tile-metric { color: #fdba74; }
+  .score-1 .tile-name,.score-1 .tile-parent,.score-1 .tile-metric { color: #fca5a5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: .6rem; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text3); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+  .detail-container { position: sticky; top: 58px; display: flex; flex-direction: column; gap: 1rem; max-height: calc(100vh - 70px); overflow-y: auto; }
+  .detail-container::-webkit-scrollbar { width: 4px; }
+  .detail-container::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .detail-empty { display: flex; align-items: center; justify-content: center; height: 200px; color: var(--text3); font-size: 12px; text-align: center; flex-direction: column; gap: 8px; }
+  .detail-header { margin-bottom: .75rem; }
+  .detail-sector-tag { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+  .detail-name { font-size: 16px; font-weight: 700; color: var(--text); margin: 2px 0 4px; letter-spacing: -.3px; }
+  .detail-signal { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px; display: inline-block; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: .75rem 0; }
+  .detail-metric { background: var(--surface2); border-radius: var(--radius-sm); padding: .5rem .6rem; }
+  .detail-metric-label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .detail-metric-value { font-size: 14px; font-weight: 600; color: var(--text); }
+  .detail-section { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+  .detail-section-label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key { font-size: 11px; color: var(--text3); flex-shrink: 0; }
+  .detail-val { font-size: 11px; color: var(--text2); text-align: right; }
+  .detail-note { background: rgba(99,102,241,.1); border-left: 2px solid var(--accent); border-radius: 0 4px 4px 0; padding: .5rem .65rem; font-size: 11px; color: #a5b4fc; line-height: 1.5; margin-top: .5rem; }
+  .tag-sm { font-size: 10px; padding: 2px 7px; border-radius: 3px; font-weight: 500; }
+  .tag-tail { background: rgba(34,197,94,.15); color: #4ade80; }
+  .tag-head { background: rgba(239,68,68,.15); color: #f87171; }
+  .tag-neu { background: rgba(148,163,184,.1); color: #94a3b8; }
+  .tag-imp { background: rgba(34,197,94,.15); color: #4ade80; }
+  .tag-sta { background: rgba(148,163,184,.1); color: #94a3b8; }
+  .tag-det { background: rgba(245,158,11,.15); color: #fbbf24; }
+  .company-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .company-table th { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border2); }
+  .company-table td { font-size: 11px; padding: 5px 6px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: middle; }
+  .company-table tr:last-child td { border-bottom: none; }
+  .company-table tr:hover td { background: var(--surface3); }
+  .company-name-cell { color: var(--text); font-weight: 500; }
+  .range-bar { width: 40px; height: 4px; background: var(--surface3); border-radius: 2px; display: inline-block; vertical-align: middle; position: relative; }
+  .range-fill { height: 100%; border-radius: 2px; background: var(--accent); position: absolute; top: 0; left: 0; }
+  .bottom-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .chart-wrap { position: relative; width: 100%; }
+  .error-banner { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.25); border-radius: var(--radius-sm); padding: .75rem 1rem; font-size: 12px; color: #f87171; margin-bottom: 1rem; display: none; }
+  @media (max-width: 900px) {
+    .panels { grid-template-columns: 1fr; }
+    .macro-strip { grid-template-columns: repeat(3, 1fr); }
+    .heatmap-grid { grid-template-columns: repeat(3, 1fr); }
+    .bottom-panels { grid-template-columns: 1fr; }
+    .detail-container { position: static; max-height: none; }
+  }
+</style>
+</head>
+<body>
+<div class="loading-bar" id="loadingBar"></div>
+<div class="header">
+  <div class="logo">Indian Equity <span>Sector Dashboard</span></div>
+  <div class="header-right">
+    <div class="header-meta" id="headerMeta">Loading...</div>
+    <div class="nifty-badge" id="niftyBadge">Nifty 50 P/E: —</div>
+    <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+  </div>
+</div>
+<div class="main">
+  <div class="error-banner" id="errorBanner"></div>
+  <div class="macro-strip">
+    <div class="macro-card"><div class="macro-label">CPI Inflation</div><div class="macro-value" id="m-cpi">—</div><div class="macro-dir" id="m-cpi-dir">loading</div></div>
+    <div class="macro-card"><div class="macro-label">10Y G-Sec yield</div><div class="macro-value" id="m-gsec">—</div><div class="macro-dir neu">from RBI</div></div>
+    <div class="macro-card"><div class="macro-label">INR / USD</div><div class="macro-value" id="m-inr">—</div><div class="macro-dir" id="m-inr-dir">loading</div></div>
+    <div class="macro-card"><div class="macro-label">FII flow (daily)</div><div class="macro-value" id="m-fii">—</div><div class="macro-dir" id="m-fii-dir">loading</div></div>
+    <div class="macro-card"><div class="macro-label">DII flow (daily)</div><div class="macro-value" id="m-dii">—</div><div class="macro-dir" id="m-dii-dir">loading</div></div>
+    <div class="macro-card"><div class="macro-label">Nifty 50 P/E</div><div class="macro-value" id="m-nifty">—</div><div class="macro-dir neu">benchmark</div></div>
+  </div>
+  <div class="signal-bar">
+    <div class="signal-bar-title">Decision signals — click to filter heatmap</div>
+    <div class="signal-pills" id="signalPills"></div>
+  </div>
+  <div class="panels">
+    <div>
+      <div class="panel">
+        <div class="panel-title">Sector heatmap — colour = composite risk score (green → red) · click any tile to explore</div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(34,197,94,.5)"></div>Low risk</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(132,204,22,.5)"></div>Resilient</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(234,179,8,.5)"></div>Watch</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(249,115,22,.5)"></div>Vulnerable</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,.5)"></div>High risk</div>
+        </div>
+        <div class="heatmap-grid" id="heatmap"></div>
+      </div>
+      <div class="bottom-panels" style="margin-top:1rem;">
+        <div class="panel">
+          <div class="panel-title">P/E premium / discount vs Nifty 50</div>
+          <div class="chart-wrap" style="height:220px"><canvas id="premDiscChart" role="img" aria-label="Bar chart of P/E premium or discount versus Nifty 50 for each sub-sector.">P/E premium/discount by sub-sector.</canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Driver momentum vs macro alignment</div>
+          <div class="chart-wrap" style="height:220px"><canvas id="momentumChart" role="img" aria-label="Grouped bar chart of driver momentum and macro alignment by sub-sector.">Driver momentum and macro alignment.</canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-container">
+      <div class="panel" id="detailPanel">
+        <div class="detail-empty" id="detailEmpty">
+          <div style="font-size:28px;opacity:.3">◎</div>
+          <div>Click any sector tile<br>to explore details</div>
+        </div>
+        <div id="detailContent" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvrHFUn5RcZIxyo0Mcxjny0fWKR-WMU3JAhKOSK5DX4AFBr8zKZ4UIseZEw0Tra7ww/exec';
+
+let sectors = [], companies = [], activeFilter = null, premChart = null, momChart = null;
+
+function parseSheet(rows, headerRowIndex) {
+  const headers = rows[headerRowIndex].map(h => String(h).trim());
+  const data = [];
+  for (let i = headerRowIndex + 1; i < rows.length; i++) {
+    const row = rows[i];
+    if (row.every(cell => cell === '' || cell === null || cell === undefined)) continue;
+    const obj = {};
+    headers.forEach((h, j) => { obj[h] = row[j] !== undefined ? row[j] : ''; });
+    data.push(obj);
+  }
+  return data;
+}
+
+function parseMacro(rows) {
+  const map = {};
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (row && row[0] && row[1] !== undefined && row[1] !== '') {
+      map[String(row[0]).trim()] = String(row[1]).trim();
+    }
+  }
+  return map;
+}
+
+function setLoading(pct) {
+  document.getElementById('loadingBar').style.width = pct + '%';
+  if (pct >= 100) setTimeout(() => document.getElementById('loadingBar').style.width = '0%', 400);
+}
+
+function showError(msg) {
+  const b = document.getElementById('errorBanner');
+  b.textContent = msg;
+  b.style.display = 'block';
+}
+
+function hideError() {
+  document.getElementById('errorBanner').style.display = 'none';
+}
+
+function formatMacroValue(key, raw) {
+  const num = parseFloat(String(raw).replace(/[^0-9.\-]/g, ''));
+  if (isNaN(num)) return raw;
+  if (key.includes('CPI')) return num.toFixed(2) + '%';
+  if (key.includes('G Sec') || key.includes('yield')) return num.toFixed(2) + '%';
+  if (key.includes('INR')) return '₹' + num.toFixed(2);
+  if (key.includes('FII') || key.includes('DII')) return (num >= 0 ? '+' : '') + '₹' + Math.abs(num).toFixed(0) + ' Cr';
+  if (key.includes('NIFTY') || key.includes('P/E')) return num.toFixed(1) + 'x';
+  return raw;
+}
+
+function populateMacro(macroMap) {
+  const niftyRaw = macroMap['NIFTY 50 P/E'] || macroMap['Nifty 50 P/E'] || '';
+  const cpiRaw = macroMap['CPI'] || '';
+  const gsecRaw = macroMap['10 year G Sec yield'] || macroMap['10Y G Sec yield'] || '';
+  const inrRaw = macroMap['INR/USD'] || '';
+  const fiiRaw = macroMap['Daily FII/FPI (in INR\'Cr)'] || macroMap['Daily FII/FPI (in INR Cr)'] || macroMap['Daily FII'] || '';
+  const diiRaw = macroMap['Daily DII (in INR\'Cr)'] || macroMap['Daily DII (in INR Cr)'] || macroMap['Daily DII'] || '';
+
+  const niftyNum = parseFloat(niftyRaw);
+  const cpiNum = parseFloat(cpiRaw);
+  const inrNum = parseFloat(String(inrRaw).replace(/[^0-9.]/g, ''));
+  const fiiNum = parseFloat(fiiRaw);
+  const diiNum = parseFloat(diiRaw);
+
+  document.getElementById('m-nifty').textContent = !isNaN(niftyNum) ? niftyNum.toFixed(1) + 'x' : niftyRaw || '—';
+  document.getElementById('m-cpi').textContent = !isNaN(cpiNum) ? cpiNum.toFixed(2) + '%' : cpiRaw || '—';
+  document.getElementById('m-gsec').textContent = gsecRaw ? parseFloat(gsecRaw).toFixed(2) + '%' : '—';
+  document.getElementById('m-inr').textContent = !isNaN(inrNum) ? '₹' + inrNum.toFixed(2) : inrRaw || '—';
+
+  if (!isNaN(fiiNum)) {
+    document.getElementById('m-fii').textContent = (fiiNum >= 0 ? '+' : '') + '₹' + Math.abs(fiiNum).toFixed(0) + ' Cr';
+    const fiiDir = document.getElementById('m-fii-dir');
+    fiiDir.textContent = fiiNum >= 0 ? '↑ net inflow' : '↓ net outflow';
+    fiiDir.className = 'macro-dir ' + (fiiNum >= 0 ? 'up' : 'down');
+  }
+
+  if (!isNaN(diiNum)) {
+    document.getElementById('m-dii').textContent = (diiNum >= 0 ? '+' : '') + '₹' + Math.abs(diiNum).toFixed(0) + ' Cr';
+    const diiDir = document.getElementById('m-dii-dir');
+    diiDir.textContent = diiNum >= 0 ? '↑ net inflow' : '↓ net outflow';
+    diiDir.className = 'macro-dir ' + (diiNum >= 0 ? 'up' : 'down');
+  }
+
+  if (!isNaN(cpiNum)) {
+    const cpiDir = document.getElementById('m-cpi-dir');
+    cpiDir.textContent = cpiNum < 4 ? '↓ below RBI target' : cpiNum > 6 ? '↑ above RBI target' : '→ within target';
+    cpiDir.className = 'macro-dir ' + (cpiNum < 4 ? 'up' : cpiNum > 6 ? 'down' : 'neu');
+  }
+
+  if (!isNaN(inrNum)) {
+    const inrDir = document.getElementById('m-inr-dir');
+    inrDir.textContent = inrNum > 85 ? '↓ INR weak' : '↑ INR strong';
+    inrDir.className = 'macro-dir ' + (inrNum > 85 ? 'down' : 'up');
+  }
+
+  if (!isNaN(niftyNum)) {
+    document.getElementById('niftyBadge').textContent = 'Nifty 50 P/E: ' + niftyNum.toFixed(1) + 'x';
+  }
+}
+
+async function loadData() {
+  hideError();
+  setLoading(20);
+  document.getElementById('headerMeta').textContent = 'Refreshing...';
+  try {
+    const res = await fetch(SCRIPT_URL);
+    setLoading(60);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    setLoading(80);
+
+    const tab1Rows = json.tab1 || [];
+    const tab2Rows = json.tab2 || [];
+    const tab3Rows = json.tab3 || [];
+
+    const rawCompanies = parseSheet(tab1Rows, 1);
+    const rawSectors = parseSheet(tab2Rows, 1);
+    const macroMap = parseMacro(tab3Rows);
+
+    companies = rawCompanies.map(r => ({
+      name: r['Company'] || '',
+      ticker: r['Ticker'] || '',
+      sector: r['Sector'] || '',
+      sub: r['Sub-sector'] || '',
+      cmp: parseFloat(r['CMP']) || 0,
+      high: parseFloat(r['52W High']) || 0,
+      low: parseFloat(r['52W Low']) || 0,
+      pos: parseFloat(r['52W Range Position']) || 0,
+      pe: parseFloat(r['P/E ratio']) || null,
+      pb: parseFloat(r['P/Book']) || null,
+      evEbitda: parseFloat(r['EV/EBITDA']) || null,
+      val: parseFloat(r['Valuation']) || null,
+      mktcap: parseFloat(r['Market Cap']) || 0,
+      updated: r['Updated as on'] || '',
+    })).filter(c => c.name);
+
+    sectors = rawSectors.map(r => ({
+      sector: r['Sector'] || '',
+      sub: r['Sub-sector'] || '',
+      numStocks: r['No. of stocks tracked'] || '',
+      pe: parseFloat(r['Average P/E']) || 0,
+      disc: parseFloat(r['Premium/Discount']) || 0,
+      pb: parseFloat(r['Average P/Book']) || 0,
+      evEbitda: parseFloat(r['Average EV/EBITDA']) || 0,
+      metric: r['Valuation Metrics'] || '',
+      mean: parseFloat(r['Mean Valuation']) || 0,
+      median: parseFloat(r['Median Valuation']) || 0,
+      gap: parseFloat(r['Mean/Median Gap']) || 0,
+      drivers: r['Valuation drivers'] || '',
+      largest: r['Largest holding by Market Cap'] || '',
+      macro: r['Key Macro Variables'] || '',
+      momentum: r['Driver Momentum'] || '',
+      macroAlign: r['Macro Alignment'] || '',
+      risk: r['Risk Classification'] || '',
+      comfort: r['Valuation Comfort'] || '',
+      signal: r['Decision Signal'] || '',
+      encoded: parseFloat(r['Driver Momentum Encoded']) || 0,
+      note: r['Notes'] || '',
+      updated: r['Updated as of'] || '',
+    })).filter(s => s.sub);
+
+    populateMacro(macroMap);
+
+    const latestDate = companies[0]?.updated || sectors[0]?.updated || '';
+    document.getElementById('headerMeta').textContent = companies.length + ' stocks · ' + sectors.length + ' sub-sectors · Updated ' + latestDate;
+
+    setLoading(100);
+    renderAll();
+  } catch (err) {
+    setLoading(100);
+    showError('Could not load data: ' + err.message + '. Make sure the Apps Script is deployed with access set to Anyone.');
+    document.getElementById('headerMeta').textContent = 'Load failed';
+  }
+}
+
+function computeScore(s) {
+  let score = 3;
+  if (s.risk === 'Stable') score = 3;
+  else if (s.risk === 'Watch - Resilient') score = 4;
+  else if (s.risk === 'Watch - Vulnerable') score = 2;
+  else if (s.risk === 'High Risk') score = 1;
+  else if (s.risk === 'Low Risk') score = 5;
+  if (s.comfort === 'Cheap') score = Math.min(5, score + 1);
+  else if (s.comfort === 'Expensive') score = Math.max(1, score - 0.5);
+  if (s.momentum === 'Improving') score = Math.min(5, score + 0.5);
+  else if (s.momentum === 'Deteriorating') score = Math.max(1, score - 0.5);
+  if (s.macroAlign === 'Tailwind') score = Math.min(5, score + 0.3);
+  else if (s.macroAlign === 'Headwind') score = Math.max(1, score - 0.3);
+  return Math.round(score);
+}
+
+const signalConfig = {
+  'Investigate - Buy': { cls: 'pill-investigate', dot: '#4ade80', sigBg: 'rgba(34,197,94,.2)', sigColor: '#4ade80' },
+  'Contrarian Opportunity': { cls: 'pill-contrarian', dot: '#60a5fa', sigBg: 'rgba(59,130,246,.2)', sigColor: '#60a5fa' },
+  'Hold - Monitor': { cls: 'pill-hold', dot: '#94a3b8', sigBg: 'rgba(148,163,184,.1)', sigColor: '#94a3b8' },
+  'Reduce Exposure': { cls: 'pill-reduce', dot: '#fbbf24', sigBg: 'rgba(245,158,11,.2)', sigColor: '#fbbf24' },
+};
+
+function renderSignalPills() {
+  const container = document.getElementById('signalPills');
+  container.innerHTML = '';
+  const groups = {};
+  sectors.forEach(s => { if (!groups[s.signal]) groups[s.signal] = 0; groups[s.signal]++; });
+  Object.entries(groups).forEach(([sig, count]) => {
+    const c = signalConfig[sig] || signalConfig['Hold - Monitor'];
+    const pill = document.createElement('div');
+    pill.className = 'signal-pill ' + c.cls;
+    pill.dataset.signal = sig;
+    pill.innerHTML = '<span class="pill-dot" style="background:' + c.dot + '"></span>' + sig + ' <span style="opacity:.6">(' + count + ')</span>';
+    if (activeFilter === sig) pill.classList.add('active');
+    pill.addEventListener('click', () => {
+      activeFilter = activeFilter === sig ? null : sig;
+      document.querySelectorAll('.signal-pill').forEach(p => p.classList.remove('active'));
+      if (activeFilter) pill.classList.add('active');
+      renderHeatmap();
+    });
+    container.appendChild(pill);
+  });
+}
+
+function renderHeatmap() {
+  const grid = document.getElementById('heatmap');
+  grid.innerHTML = '';
+  const filtered = activeFilter ? sectors.filter(s => s.signal === activeFilter) : sectors;
+  filtered.forEach(s => {
+    const score = computeScore(s);
+    const tile = document.createElement('div');
+    tile.className = 'tile score-' + score;
+    const meanStr = s.mean > 0 ? s.mean.toFixed(1) + 'x' : '—';
+    tile.innerHTML =
+      '<div class="tile-parent">' + s.sector + '</div>' +
+      '<div class="tile-name">' + s.sub + '</div>' +
+      '<div class="tile-metric">' + s.metric + ' ' + meanStr + '</div>' +
+      '<div class="tile-signal-badge">' + s.signal + '</div>' +
+      '<div class="tile-score-bar" style="width:' + (score*20) + '%;background:' + (score>=4?'#22c55e':score===3?'#f59e0b':'#ef4444') + '"></div>';
+    tile.addEventListener('click', () => {
+      document.querySelectorAll('.tile').forEach(t => t.classList.remove('active'));
+      tile.classList.add('active');
+      showDetail(s);
+    });
+    grid.appendChild(tile);
+  });
+}
+
+function showDetail(s) {
+  const sectorCompanies = companies.filter(c => c.sub === s.sub);
+  const c = signalConfig[s.signal] || signalConfig['Hold - Monitor'];
+  const macroTag = s.macroAlign === 'Tailwind' ? 'tag-tail' : s.macroAlign === 'Headwind' ? 'tag-head' : 'tag-neu';
+  const momTag = s.momentum === 'Improving' ? 'tag-imp' : s.momentum === 'Deteriorating' ? 'tag-det' : 'tag-sta';
+  const discColor = s.disc > 0 ? '#fbbf24' : '#4ade80';
+  const gapColor = Math.abs(s.gap) > 20 ? '#fbbf24' : 'var(--text2)';
+
+  const compRows = sectorCompanies.map(co => {
+    const posW = Math.round((co.pos || 0) * 100);
+    const valStr = co.val !== null && co.val !== 0 ? co.val.toFixed(1) + 'x' : '—';
+    const peStr = co.pe !== null && co.pe > 0 ? co.pe.toFixed(1) + 'x' : co.pe !== null && co.pe < 0 ? 'Loss' : '—';
+    return '<tr>' +
+      '<td class="company-name-cell">' + co.name + '</td>' +
+      '<td>₹' + Number(co.cmp).toLocaleString('en-IN') + '</td>' +
+      '<td>' + peStr + '</td>' +
+      '<td>' + valStr + '</td>' +
+      '<td><div style="display:flex;align-items:center;gap:5px"><div class="range-bar"><div class="range-fill" style="width:' + posW + '%"></div></div><span style="font-size:10px;color:var(--text3)">' + posW + '%</span></div></td>' +
+      '</tr>';
+  }).join('');
+
+  document.getElementById('detailEmpty').style.display = 'none';
+  document.getElementById('detailContent').style.display = 'block';
+  document.getElementById('detailContent').innerHTML =
+    '<div class="detail-header">' +
+      '<div class="detail-sector-tag">' + s.sector + '</div>' +
+      '<div class="detail-name">' + s.sub + '</div>' +
+      '<span class="detail-signal" style="background:' + c.sigBg + ';color:' + c.sigColor + '">' + s.signal + '</span>' +
+    '</div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-metric"><div class="detail-metric-label">' + s.metric + ' (mean)</div><div class="detail-metric-value">' + (s.mean > 0 ? s.mean.toFixed(1) + 'x' : '—') + '</div></div>' +
+      '<div class="detail-metric"><div class="detail-metric-label">' + s.metric + ' (median)</div><div class="detail-metric-value">' + (s.median > 0 ? s.median.toFixed(1) + 'x' : '—') + '</div></div>' +
+      '<div class="detail-metric"><div class="detail-metric-label">Avg P/E</div><div class="detail-metric-value">' + (s.pe > 0 ? s.pe.toFixed(1) + 'x' : 'Loss-making') + '</div></div>' +
+      '<div class="detail-metric"><div class="detail-metric-label">P/E vs Nifty</div><div class="detail-metric-value" style="color:' + discColor + '">' + (s.disc > 0 ? '+' : '') + s.disc.toFixed(1) + '%</div></div>' +
+    '</div>' +
+    '<div class="detail-section">' +
+      '<div class="detail-section-label">Signals</div>' +
+      '<div class="detail-row"><span class="detail-key">Macro alignment</span><span class="tag-sm ' + macroTag + '">' + s.macroAlign + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Driver momentum</span><span class="tag-sm ' + momTag + '">' + s.momentum + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Valuation comfort</span><span class="detail-val">' + s.comfort + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Risk classification</span><span class="detail-val">' + s.risk + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Mean/median gap</span><span class="detail-val" style="color:' + gapColor + '">' + (s.gap > 0 ? '+' : '') + s.gap.toFixed(1) + '%</span></div>' +
+    '</div>' +
+    '<div class="detail-section">' +
+      '<div class="detail-section-label">Fundamentals</div>' +
+      '<div class="detail-row"><span class="detail-key">Valuation drivers</span><span class="detail-val">' + s.drivers + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Key macro variables</span><span class="detail-val">' + s.macro + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Largest by mkt cap</span><span class="detail-val">' + s.largest + '</span></div>' +
+      '<div class="detail-row"><span class="detail-key">Stocks tracked</span><span class="detail-val">' + s.numStocks + '</span></div>' +
+    '</div>' +
+    (s.note ? '<div class="detail-note">' + s.note + '</div>' : '') +
+    '<div class="detail-section">' +
+      '<div class="detail-section-label">Companies tracked (' + sectorCompanies.length + ')</div>' +
+      '<div style="overflow-x:auto"><table class="company-table">' +
+        '<thead><tr><th>Company</th><th>CMP</th><th>P/E</th><th>' + s.metric + '</th><th>52W range</th></tr></thead>' +
+        '<tbody>' + compRows + '</tbody>' +
+      '</table></div>' +
+    '</div>';
+}
+
+function renderCharts() {
+  const labels = sectors.map(s => s.sub.length > 11 ? s.sub.slice(0,11)+'…' : s.sub);
+  const discData = sectors.map(s => s.pe > 0 && Math.abs(s.disc) < 1000 ? parseFloat(s.disc.toFixed(1)) : null);
+  const momData = sectors.map(s => s.encoded);
+  const macroData = sectors.map(s => s.macroAlign === 'Tailwind' ? 1 : s.macroAlign === 'Headwind' ? -1 : 0);
+
+  if (premChart) premChart.destroy();
+  if (momChart) momChart.destroy();
+
+  premChart = new Chart(document.getElementById('premDiscChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: 'P/E vs Nifty (%)', data: discData, backgroundColor: discData.map(v => v === null ? 'rgba(148,163,184,.2)' : v > 0 ? 'rgba(245,158,11,.6)' : 'rgba(34,197,94,.6)'), borderColor: discData.map(v => v === null ? 'rgba(148,163,184,.3)' : v > 0 ? 'rgba(245,158,11,.9)' : 'rgba(34,197,94,.9)'), borderWidth: 1, borderRadius: 3 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.raw !== null ? (ctx.raw > 0 ? '+' : '') + ctx.raw + '%' : 'N/A' } } },
+      scales: {
+        x: { ticks: { color: '#5c6280', font: { size: 9 }, maxRotation: 45, autoSkip: false }, grid: { display: false } },
+        y: { ticks: { color: '#5c6280', font: { size: 9 }, callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,.05)' } }
+      }
+    }
+  });
+
+  momChart = new Chart(document.getElementById('momentumChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Driver momentum', data: momData, backgroundColor: 'rgba(99,102,241,.6)', borderColor: 'rgba(99,102,241,.9)', borderWidth: 1, borderRadius: 3 },
+        { label: 'Macro alignment', data: macroData, backgroundColor: macroData.map(v => v > 0 ? 'rgba(34,197,94,.5)' : v < 0 ? 'rgba(239,68,68,.5)' : 'rgba(148,163,184,.3)'), borderColor: macroData.map(v => v > 0 ? 'rgba(34,197,94,.8)' : v < 0 ? 'rgba(239,68,68,.8)' : 'rgba(148,163,184,.5)'), borderWidth: 1, borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#5c6280', font: { size: 9 }, maxRotation: 45, autoSkip: false }, grid: { display: false } },
+        y: { min: -1.5, max: 1.5, ticks: { color: '#5c6280', font: { size: 9 }, callback: v => v === 1 ? '↑ positive' : v === 0 ? '→ neutral' : v === -1 ? '↓ negative' : '' }, grid: { color: 'rgba(255,255,255,.05)' } }
+      }
+    }
+  });
+}
+
+function renderAll() {
+  renderSignalPills();
+  renderHeatmap();
+  renderCharts();
+}
+
+loadData();
+</script>
+</body>
+</html>
